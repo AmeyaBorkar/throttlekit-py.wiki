@@ -56,3 +56,4 @@ Both integration suites are **skipped** (not failed) when their backend isn't av
 - [The axes](The-Axes) — the client surface these suites exercise.
 - The core's [**Polyglot & Python**](https://github.com/AmeyaBorkar/throttlekit/wiki/Polyglot-and-Python) wiki page — the design from the Node side.
 - [`research/polyglot/`](https://github.com/AmeyaBorkar/throttlekit/tree/main/research/polyglot) — the design + decision records for the whole polyglot arc.
+- The cross-repo [**battle test**](https://github.com/AmeyaBorkar/throttlekit/tree/main/research/polyglot/battle-test) — a multi-process distributed workload that drives every axis through **both** backends against a real Redis-backed 3-server fleet (distributed cap exactness, the windowCoupled overshoot bound, crash-reclaim, heartbeat, one-oracle/two-door state sharing); the committed `logs/` hold a green 11/11 run.
