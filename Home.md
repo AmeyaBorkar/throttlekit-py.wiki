@@ -8,6 +8,16 @@ Python client for [**ThrottleKit**](https://github.com/AmeyaBorkar/throttlekit) 
 
 The whole design rests on it: **exactly one thing computes a `Decision`** — the Node core, directly or as Lua-in-Redis. Neither backend re-implements an algorithm, so there is no second rate limiter to keep in sync and no float-determinism risk. The client transports decisions; it never derives them.
 
+## Why reach for it
+
+The decisions you get back carry the core's guarantees — not a re-implemented approximation:
+
+- a **machine-checked (TLA⁺), fleet-size-independent overshoot bound** — window-coupled leasing admits ≤ the limit at *any* fleet size; most rate limiters state no bound at all;
+- the **GALE** (provable distributed leasing) and **TALE** (LLM token-budget escrow) programs, shipped as features and reachable from Python — leased two-tier `check`, the cost axis via `debit`, unified rate × concurrency × cost via `admit`;
+- **bit-identical** results, replayed against the core's golden vectors through real Redis.
+
+A Python service gets the *same proven core* a Node fleet does, not a second limiter to keep in sync. The research — [**GALE & TALE**](https://github.com/AmeyaBorkar/throttlekit/wiki/Research) — is what makes ThrottleKit worth reaching for from any language.
+
 ## Two backends
 
 | Backend | Path | Decision computed in | Use it when |
