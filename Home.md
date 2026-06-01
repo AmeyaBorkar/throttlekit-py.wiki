@@ -1,6 +1,6 @@
 # throttlekit-py
 
-**The rate limiter you can prove — from Python.** This is [**ThrottleKit**](https://github.com/AmeyaBorkar/throttlekit)'s Python client: it re-implements nothing, returning decisions from the **one** Node core — carrying its **machine-checked, fleet-size-independent overshoot bound**, **bit-identical** to the Node oracle — through either of two pluggable backends.
+**The rate limiter you can prove — from Python.** This is [**ThrottleKit**](https://github.com/AmeyaBorkar/throttlekit)'s Python client: it re-implements nothing, returning decisions from the **one** Node core and its two engines — **GALE** (provable distributed leasing) and **TALE** (LLM token-budget escrow) — carrying a **machine-checked, fleet-size-independent overshoot bound**, **bit-identical** to the Node oracle, through either of two pluggable backends.
 
 > Installed as **`throttlekit-py`**, imported as **`throttlekit`** (PyPI's `throttlekit` is an unrelated project).
 
