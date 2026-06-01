@@ -1,6 +1,6 @@
 # throttlekit-py
 
-Python client for [**ThrottleKit**](https://github.com/AmeyaBorkar/throttlekit) — distributed rate limiting against the **one** Node core, reached through either of two pluggable backends and proven against the **same** golden vectors.
+**The rate limiter you can prove — from Python.** This is [**ThrottleKit**](https://github.com/AmeyaBorkar/throttlekit)'s Python client: it re-implements nothing, returning decisions from the **one** Node core — carrying its **machine-checked, fleet-size-independent overshoot bound**, **bit-identical** to the Node oracle — through either of two pluggable backends.
 
 > Installed as **`throttlekit-py`**, imported as **`throttlekit`** (PyPI's `throttlekit` is an unrelated project).
 
@@ -13,10 +13,10 @@ The whole design rests on it: **exactly one thing computes a `Decision`** — th
 The decisions you get back carry the core's guarantees — not a re-implemented approximation:
 
 - a **machine-checked (TLA⁺), fleet-size-independent overshoot bound** — window-coupled leasing admits ≤ the limit at *any* fleet size; most rate limiters state no bound at all;
-- the **GALE** (provable distributed leasing) and **TALE** (LLM token-budget escrow) programs, shipped as features and reachable from Python — leased two-tier `check`, the cost axis via `debit`, unified rate × concurrency × cost via `admit`;
+- **GALE** (provable distributed leasing) and **TALE** (LLM token-budget escrow), shipped as features and reachable from Python — leased two-tier `check`, the cost axis via `debit`, unified rate × concurrency × cost via `admit`;
 - **bit-identical** results, replayed against the core's golden vectors through real Redis.
 
-A Python service gets the *same proven core* a Node fleet does, not a second limiter to keep in sync. The research — [**GALE & TALE**](https://github.com/AmeyaBorkar/throttlekit/wiki/Research) — is what makes ThrottleKit worth reaching for from any language.
+A Python service gets the *same proven core* a Node fleet does, not a second limiter to keep in sync. The guarantees — [**how they work**](https://github.com/AmeyaBorkar/throttlekit/wiki/Research) — are what make ThrottleKit worth reaching for from any language.
 
 ## Two backends
 
