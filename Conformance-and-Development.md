@@ -51,6 +51,19 @@ The generated gRPC stubs (`src/throttlekit/_generated/`) are build artifacts —
 
 Both integration suites are **skipped** (not failed) when their backend isn't available, so a bare `pytest` is always green.
 
+## Continuous integration
+
+[`.github/workflows/ci.yml`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/.github/workflows/ci.yml) runs on every push and PR:
+
+- **Lint & format** — `ruff check` + `ruff format --check` (one run; ruff's target version is pinned).
+- **Types & tests (py 3.10 / 3.11 / 3.12 / 3.13)** — `mypy --python-version` + `pytest` across the matrix, with a **Redis service container** so the cross-language `test_redis_backend.py` vector replay runs on every version (not just locally).
+- **Contract drift-gate** — a standalone, pure-Python `pytest tests/test_contract.py`, so vendored-contract drift is its own blocking red check (no gRPC / Redis / Node needed).
+- **Build hook & wheel import** — builds the real wheel, asserts the generated gRPC stubs are inside it (`scripts/check_wheel_stubs.py`), and imports both doors from a clean install — catching stub-packaging regressions on every PR.
+
+## Releasing
+
+Releases are **tag-driven** and publish to PyPI via **trusted publishing (OIDC)** — no long-lived API token. Push a `vX.Y.Z` tag and [`release.yml`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/.github/workflows/release.yml) builds + smoke-tests the wheel, publishes over OIDC (`skip-existing`), and cuts the GitHub Release from the CHANGELOG. The full procedure — including the one-time PyPI trusted-publisher setup — is in [`RELEASING.md`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/RELEASING.md).
+
 ## See also
 
 - [The axes](The-Axes) — the client surface these suites exercise.

@@ -4,6 +4,8 @@
 
 > Installed as **`throttlekit-py`**, imported as **`throttlekit`** (PyPI's `throttlekit` is an unrelated project).
 
+🌐 **[throttlekit.in](https://throttlekit.in)** · 📦 **[PyPI](https://pypi.org/project/throttlekit-py/)** · 🧪 **[runnable examples](https://github.com/AmeyaBorkar/throttlekit-py/tree/main/examples)** (one script per axis)
+
 ## The one invariant
 
 The whole design rests on it: **exactly one thing computes a `Decision`** — the Node core, directly or as Lua-in-Redis. Neither backend re-implements an algorithm, so there is no second rate limiter to keep in sync and no float-determinism risk. The client transports decisions; it never derives them.

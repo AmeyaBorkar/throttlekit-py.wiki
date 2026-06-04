@@ -9,6 +9,16 @@ ThrottleKit composes a few orthogonal admission axes. Every one is reachable fro
 | **Cost** | `debit(policy, key, tokens)` | a `tokenBudget` block |
 | **Concurrency / unified** | `admit(policy, key) → Admission` | a `concurrency` block (± a `strategy`) |
 
+> **Async & runnable examples.** Every axis below has an `await`-mirror on `AsyncServiceBackend` /
+> `AsyncRedisBackend` (identical surface, same one-oracle guarantee — they `await` the transport, never
+> re-derive a decision). A self-contained, runnable script for each axis lives in
+> [`examples/`](https://github.com/AmeyaBorkar/throttlekit-py/tree/main/examples):
+> [`async_service_backend.py`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/examples/async_service_backend.py),
+> [`redis_backend.py`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/examples/redis_backend.py),
+> [`llm_token_budget.py`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/examples/llm_token_budget.py),
+> [`concurrency_admit.py`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/examples/concurrency_admit.py),
+> [`fastapi_app.py`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/examples/fastapi_app.py).
+
 ## Rate — `check`
 
 ```python
