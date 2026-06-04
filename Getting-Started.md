@@ -35,7 +35,7 @@ creds = grpc.ssl_channel_credentials(root_certificates=open("ca.pem", "rb").read
 rl = ServiceBackend("limiter.internal:50051", credentials=creds)
 ```
 
-> **Tip — see your decisions live.** The server it points at serves the built-in **[ThrottleKit Lens](https://github.com/AmeyaBorkar/throttlekit/wiki/Monitoring-and-the-Lens)** dashboard **on by default** (`throttlekit-server --config x.yaml` → `http://127.0.0.1:9090`). It watches the *server's* decisions, so the traffic your Python client drives shows up there — the full ops board, plus live **binding-axis attribution** (which of rate / concurrency / cost bound each denial) for `unified` policies. `--lens off` disables it; gate it with `--lens-token` before exposing it beyond loopback.
+> **Tip — see your decisions live.** Start the server with `--tui` for a built-in **terminal dashboard** (`throttlekit-server --config x.yaml --tui`). It watches the *server's* decisions, so the traffic your Python client drives shows up there — the full ops board, plus live **binding-axis attribution** (which of rate / concurrency / cost bound each denial) for `unified` policies. (Headless or in production? Emit OpenTelemetry → Grafana instead — see the [Monitoring](https://github.com/AmeyaBorkar/throttlekit/wiki/Monitoring-and-the-Lens) guide.)
 
 ## The direct door — `RedisBackend`
 
