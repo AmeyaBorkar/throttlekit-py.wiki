@@ -13,6 +13,8 @@ Installed as **`throttlekit-py`**, imported as **`throttlekit`**. Requires Pytho
 
 Point it at a running [`throttlekit-server`](https://github.com/AmeyaBorkar/throttlekit/tree/main/server). The core (inside the service) computes every decision.
 
+`ServiceBackend` is **store-agnostic** — the server it points at can be backed by in-process memory, Redis, **Postgres**, or **DynamoDB** (chosen with `--store` on the server); you send the same requests and the decision is the core's regardless. (Deno KV and Cloudflare are edge-runtime stores, reachable only inside those runtimes — not through the service door.)
+
 ```python
 from throttlekit import ServiceBackend
 
