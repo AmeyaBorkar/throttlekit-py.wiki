@@ -6,7 +6,7 @@
 
 **1. The drift-gate (checksums).** `scripts/sync_contract.py` vendors, with sha256 checksums, from the core repo:
 
-* `contract/` — the dev/test artifacts: `throttlekit.proto` (→ the gRPC stubs) and `golden-vectors.json`.
+* `contract/` — the dev/test artifacts: `throttlekit.proto` (→ the gRPC stubs) and `golden-vectors.json`. The vendored proto now declares the read-only `Monitor` service (`GetSnapshot` + `Watch`) and the `Fleet` lease door (`Reserve`) alongside `RateLimiter`, so the generated stubs cover the `MonitorBackend` and `FleetBackend` doors too; `golden-vectors.json` now carries the `lease` suites in addition to the `rateLimit` ones.
 * `src/throttlekit/_scripts/` — the **runtime** Lua the `RedisBackend` executes (shipped in the wheel), with the core's `manifest.json` (which carries each script's sha256).
 
 `tests/test_contract.py` fails if any vendored byte diverges from its pinned checksum, or if the pinned `contractVersion` moves unexpectedly.
@@ -15,6 +15,7 @@
 
 * **`tests/test_redis_backend.py`** replays **every** rate-limit golden vector — the full, time-parametrized timeline — through the Python client → vendored Lua → **real Redis**, and asserts every reply field equals the Node oracle **bit-for-bit**. (Because the direct path puts an explicit `now` in ARGV, it can do the rigorous time-parametrized replay the cross-process service door can't.)
 * **`tests/test_service_backend.py`** starts a real `throttlekit-server` and asserts the clock-independent behavior over gRPC — a cold burst admits exactly `burst` then denies; `debit` spends a budget then refuses; `admit` holds a concurrency slot, releases it, heart-beats a long hold, and the server reclaims an abandoned one.
+* **`tests/test_lease_spender.py`** replays **every** golden `lease` vector — a scripted interleave of lease grants and local spends — through the Tier-2 `LeaseSpender`, asserting each reply (an allow `Decision`, or `None` = "refresh needed") matches the Node core's `twoTier(leased, windowCoupled)` L1 path **bit-for-bit**. This is the same kind of byte-lock the rate-limit vectors get, now extended to the leased-budget spend the `FleetBackend` draws against.
 
 So a Python decision is the Node core's decision — verified, not hoped for.
 
@@ -56,8 +57,8 @@ Both integration suites are **skipped** (not failed) when their backend isn't av
 [`.github/workflows/ci.yml`](https://github.com/AmeyaBorkar/throttlekit-py/blob/main/.github/workflows/ci.yml) runs on every push and PR:
 
 - **Lint & format** — `ruff check` + `ruff format --check` (one run; ruff's target version is pinned).
-- **Types & tests (py 3.10 / 3.11 / 3.12 / 3.13)** — `mypy --python-version` + `pytest` across the matrix, with a **Redis service container** so the cross-language `test_redis_backend.py` vector replay runs on every version (not just locally).
-- **Contract drift-gate** — a standalone, pure-Python `pytest tests/test_contract.py`, so vendored-contract drift is its own blocking red check (no gRPC / Redis / Node needed).
+- **Types & tests (py 3.10 / 3.11 / 3.12 / 3.13)** — `mypy --python-version` + `pytest` across the matrix, with a **Redis service container** so the cross-language `test_redis_backend.py` vector replay runs on every version (not just locally). The pure-Python `test_lease_spender.py` lease-vector replay runs here too (it needs no backend).
+- **Contract drift-gate** — a standalone, pure-Python `pytest tests/test_contract.py`, so vendored-contract drift is its own blocking red check (no gRPC / Redis / Node needed) — it covers the vendored proto (now incl. the `Fleet`/`Monitor` services), the `rateLimit` **and** `lease` golden vectors, and the runtime Lua checksums.
 - **Build hook & wheel import** — builds the real wheel, asserts the generated gRPC stubs are inside it (`scripts/check_wheel_stubs.py`), and imports both doors from a clean install — catching stub-packaging regressions on every PR.
 
 ## Releasing

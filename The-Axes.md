@@ -8,6 +8,7 @@ ThrottleKit composes a few orthogonal admission axes. Every one is reachable fro
 | **Two-tier leased** | `check` (transparent) | a `strategy` + a `twoTier` block |
 | **Cost** | `debit(policy, key, tokens)` | a `tokenBudget` block |
 | **Concurrency / unified** | `admit(policy, key) → Admission` | a `concurrency` block (± a `strategy`) |
+| **Tier-2 fleet lease** | `FleetBackend(...).leased(policy).check()` | a `federated:` policy (lease its global budget) |
 
 > **Async & runnable examples.** Every axis below has an `await`-mirror on `AsyncServiceBackend` /
 > `AsyncRedisBackend` (identical surface, same one-oracle guarantee — they `await` the transport, never
@@ -88,6 +89,6 @@ with rl.admit("long-job", job_id, heartbeat=True) as adm:
             ...                          # the server reclaimed our slot mid-flight — treat as dropped
 ```
 
-> The advanced axes are **single-instance** today (each server is the concurrency authority for its own clients). A fleet-coordinated ceiling is planned, reachable by the **same** `admit` lifecycle — no client change.
+> **As of 0.5.0 the advanced axes scale to a fleet.** Configure the server policy distributed — `distributedConcurrency:` for the in-flight ceiling, `federated:` for rate, `fleetBudget:` for cost — and the **same** `admit` / `check` / `debit` calls become **fleet-coordinated across every instance**, with *no client change*. For the highest-throughput rate path, lease a chunk of the global budget with `FleetBackend` and spend it locally. See **[Fleet & Monitor clients](Fleet-and-Monitor)**.
 
 Next: **[Conformance & development](Conformance-and-Development)** — how this stays bit-for-bit with the core.

@@ -16,7 +16,8 @@ The decisions you get back carry the core's guarantees — not a re-implemented 
 
 - a **machine-checked (TLA⁺), fleet-size-independent overshoot bound** — window-coupled leasing admits ≤ the limit at *any* fleet size; most rate limiters state no bound at all;
 - **GALE** (provable distributed leasing) and **TALE** (LLM token-budget escrow), shipped as features and reachable from Python — leased two-tier `check`, the cost axis via `debit`, unified rate × concurrency × cost via `admit`;
-- **bit-identical** results, replayed against the core's golden vectors through real Redis.
+- **bit-identical** results, replayed against the core's golden vectors through real Redis;
+- **fleet scale with no client change** — point the same `ServiceBackend` at a distributed-configured server (`federated:` / `fleetBudget:` / `distributedConcurrency:`) for fleet-coordinated decisions, or lease a chunk of the global budget with the new **`FleetBackend`** (0.5.0).
 
 A Python service gets the *same proven core* a Node fleet does, not a second limiter to keep in sync. The guarantees — [**how they work**](https://github.com/AmeyaBorkar/throttlekit/wiki/Research) — are what make ThrottleKit worth reaching for from any language.
 
@@ -53,11 +54,12 @@ A *denial* is a normal `Decision` (`allowed is False`), never an exception; gRPC
 |---|---|
 | [Getting Started](Getting-Started) | Install, the two backends, the `Decision` object, errors |
 | [The axes](The-Axes) | Every axis from Python: `check` (rate), `debit` (cost), leased two-tier, `admit` (concurrency / unified) |
+| [Fleet & Monitor clients](Fleet-and-Monitor) | Tier-2 fleet leasing (`FleetBackend` / `LeasedLimiter`) + reading the server's live state (`MonitorBackend`) — new in 0.5.0 |
 | [Conformance & development](Conformance-and-Development) | How it stays in lock-step with the core, and how to develop / contribute |
 
 ## Status
 
-**Experimental (alpha).** The contract (`throttlekit.proto`, the golden vectors, the extracted Lua) is vendored and checksum-pinned from the frozen `throttlekit` 1.0 core; this client tracks it. The `.proto` is the additive, comfortable contract; the raw Lua wire ships `frozen: false`, so the `RedisBackend` is explicitly experimental and may change with the core's scripts.
+**Experimental (alpha).** The contract (`throttlekit.proto`, the golden vectors, the extracted Lua) is vendored and checksum-pinned from the `throttlekit` core's frozen public API; this client tracks it. The `.proto` evolves **additively only** — `0.5.0` adds the read-only **`Monitor`** and **`Fleet`** services alongside the unchanged decision RPCs — while the raw Lua wire ships `frozen: false`, so the `RedisBackend` is explicitly experimental and may change with the core's scripts.
 
 ## See also
 

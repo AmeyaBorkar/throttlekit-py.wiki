@@ -2,6 +2,7 @@
 
 - [Getting Started](Getting-Started)
 - [The axes](The-Axes)
+- [Fleet & Monitor clients](Fleet-and-Monitor)
 - [Conformance & development](Conformance-and-Development)
 
 ---
